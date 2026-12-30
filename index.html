@@ -261,6 +261,9 @@
                         <div class="flex flex-wrap items-end justify-between gap-4">
                             <div>
                                 <h2 class="text-2xl sm:text-3xl font-black text-white">연간 타임라인</h2>
+                                <p id="timelineSubtitle" class="text-sm sm:text-base font-medium text-gray-400 mt-1">
+            2026년 1월부터 12월까지 주요 방송 기록 모음
+        </p>
                             </div>
                             <button id="addTimelineBtn" type="button"
                                 class="hidden items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-rokOrange text-black hover:brightness-110 transition">
@@ -408,43 +411,43 @@
                     id: "games",
                     tab: "01. 게임 수",
                     title: "01. 올해 플레이했던 게임 수",
-                    desc: "2026년 한 해 동안 방송에서 마주한 게임 수와 전년 대비 증감 기록입니다.",
+                    desc: "2026년 플레이하고 옥냥이, 올냥이 유튜브에 업로드된 게임 기준",
                     type: "compare",
-                    count2026: 128,
-                    count2025: 100,
+                    count2026: 97,
+                    count2025: 128,
                 },
                 {
                     id: "clips",
-                    tab: "02. 레전드 클립",
-                    title: "02. 레전드 클립 TOP 3",
-                    subtitle: "채팅창을 뒤집어 놓았던 대표 장면 모음",
-                    desc: "1등은 유튜브 영상으로 바로 확인하고, 순위별 기록을 함께 남길 수 있습니다.",
+                    tab: "02. 최다 조회수",
+                    title: "02. 최다 조회수 TOP 3",
+                    subtitle: "옥냥이, 올냥이 유튜브에 업로드된 단일 영상 기준 가장 많은 조회수를 기록한 영상 TOP3",
+                    desc: "",
                     type: "ranking",
-                    top1Url: "",
-                    items: ["1위 클립 제목을 입력하세요", "2위 클립 제목을 입력하세요", "3위 클립 제목을 입력하세요"],
-                    rankRecords: ["1등 기록 소제목", "2등 기록 소제목", "3등 기록 소제목"],
+                    top1Url: "https://youtu.be/uTpTRlQdc_U?si=UCLo_-r7S0OUkct3",
+                    items: ["콜 오브 듀티 모던 워페어 4", "성세천하: 여제의 탄생 2", "GTA 6 (1화)"],
+                    rankRecords: ["1,249,189회", "1,199,791", "921,722회"],
                 },
                 {
                     id: "longest",
                     tab: "03. 최장 영상",
-                    title: "03. 최장 영상 TOP 3",
-                    subtitle: "집중력과 체력을 모두 쏟아부었던 장기 러닝",
-                    desc: "가장 길게 함께 달렸던 방송 기록입니다.",
+                    title: "03. 유튜브 최장 영상 TOP 3",
+                    subtitle: "옥냥이, 올냥이 유튜브에 업로드된 단일 영상 기준 가장 긴 길이 영상 TOP3",
+                    desc: "역대 최장 영상: 킹덤 컴 딜리버런스(62시간 8분 9초)",
                     type: "ranking",
-                    top1Url: "",
-                    items: ["1위 장기 방송을 입력하세요", "2위 장기 방송을 입력하세요", "3위 장기 방송을 입력하세요"],
-                    rankRecords: ["1등 기록 소제목", "2등 기록 소제목", "3등 기록 소제목"],
+                    top1Url: "https://youtu.be/QuOaq4mRJdk?si=sw7E6dzpl1O1Mclz",
+                    items: ["MLB The Show 26", "프로야구 스피리츠 2026", "팬텀 블레이드 제로"],
+                    rankRecords: ["39시간 58분 26초", "38시간 52분 43초", "38시간 21분 58초"],
                 },
                 {
                     id: "viewer",
                     tab: "04. 시청자 픽",
                     title: "04. 시청자 픽 TOP 3",
-                    subtitle: "커뮤니티에서 가장 많이 언급된 올해의 pick",
-                    desc: "시청자 추천작 TOP 3 기록입니다.",
+                    subtitle: "진용원 팬카페에서 진행한 후보작 설문조사 기준",
+                    desc: "",
                     type: "ranking",
-                    top1Url: "",
-                    items: ["1위 추천작을 입력하세요", "2위 추천작을 입력하세요", "3위 추천작을 입력하세요"],
-                    rankRecords: ["1등 기록 소제목", "2등 기록 소제목", "3등 기록 소제목"],
+                    top1Url: "https://youtu.be/yZXbVX6Q1_8?si=OSoajShRDd4m0pUQ",
+                    items: ["GTA 6", "성세천하: 여제의 탄생 2", "프로야구 스피리츠 2026"],
+                    rankRecords: ["64표", "57표", "53표"],
                 },
             ],
             timeline: [

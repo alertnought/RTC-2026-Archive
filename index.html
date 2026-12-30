@@ -336,8 +336,8 @@
                     </select>
                 </label>
                 <label class="block space-y-1">
-                    <span class="text-gray-400 text-xs">시작 일 (선택, 01~31)</span>
-                    <input id="tlDayInput" type="number" min="1" max="31" placeholder="미지정"
+                    <span class="text-gray-400 text-xs">시작 일 / 문자열 (선택)</span>
+                    <input id="tlDayInput" type="text" placeholder="예: 01, 01~02, 상반기"
                         class="w-full rounded-xl bg-canvasDark border border-borderSubtle px-3 py-2 text-white" />
                 </label>
                 <label class="block space-y-1">
@@ -351,8 +351,13 @@
                     </select>
                 </label>
                 <label class="block space-y-1">
-                    <span class="text-gray-400 text-xs">종료 일 (선택, 01~31)</span>
-                    <input id="tlEndDayInput" type="number" min="1" max="31" placeholder="미지정"
+                    <span class="text-gray-400 text-xs">종료 일 / 문자열 (선택)</span>
+                    <input id="tlEndDayInput" type="text" placeholder="예: 08, 하순"
+                        class="w-full rounded-xl bg-canvasDark border border-borderSubtle px-3 py-2 text-white" />
+                </label>
+                <label class="col-span-2 block space-y-1">
+                    <span class="text-gray-400 text-xs">노출 날짜 커스텀 문자열 (입력 시 우선 표시)</span>
+                    <input id="tlDateLabelInput" type="text" placeholder="예: 1월 초, 설 연휴 특집, 2026년 중반"
                         class="w-full rounded-xl bg-canvasDark border border-borderSubtle px-3 py-2 text-white" />
                 </label>
                 <label class="block space-y-1">
@@ -583,7 +588,6 @@
                 { id: "t-138", month: "01", day: "15", tier: "normal", category: "together", title: "2월 같이보기", summary: "", url: "" },
                 { id: "t-139", month: "01", day: "19", tier: "main", category: "game", title: "3월 대표 게임", summary: "", url: "" },
                 { id: "t-140", month: "01", day: "19", tier: "main", category: "game", title: "3월 대표 게임", summary: "", url: "" },
-                
             ],
         };
 
@@ -600,32 +604,41 @@
                 .replace(/'/g, "&#39;");
         }
 
-        function normalizeDay(day) {
-            const digits = String(day || "").replace(/\D/g, "");
-            if (!digits) return "";
-            const num = Math.min(31, Math.max(1, Number(digits)));
-            return String(num).padStart(2, "0");
+        function normalizeDateText(val) {
+            return String(val || "").trim();
+        }
+
+        function extractLeadingNumber(val) {
+            const m = String(val || "").match(/\d+/);
+            return m ? Number(m[0]) : 0;
         }
 
         function formatDateRangeLabel(item) {
+            const customLabel = normalizeDateText(item.dateLabel);
+            if (customLabel) return customLabel;
+
             const startMonth = String(item.month || "01").padStart(2, "0");
-            const startDay = normalizeDay(item.day);
+            const startDay = normalizeDateText(item.day);
             const endMonthRaw = String(item.endMonth || "").trim();
             const endMonth = endMonthRaw ? endMonthRaw.padStart(2, "0") : "";
-            const endDay = normalizeDay(item.endDay);
+            const endDay = normalizeDateText(item.endDay);
 
             const startMonthNum = Number(startMonth);
-            const startDayNum = startDay ? Number(startDay) : 0;
             const endMonthNum = endMonth ? Number(endMonth) : 0;
-            const endDayNum = endDay ? Number(endDay) : 0;
 
-            const startText = startDay ? `${startMonthNum}월 ${startDayNum}일` : `${startMonthNum}월`;
+            const isPureStartDay = /^\d+$/.test(startDay);
+            const isPureEndDay = /^\d+$/.test(endDay);
+
+            const startText = startDay
+                ? (isPureStartDay ? `${startMonthNum}월 ${Number(startDay)}일` : `${startMonthNum}월 ${startDay}`)
+                : `${startMonthNum}월`;
 
             // 종료 월/일이 지정된 경우에만 범위 표기
             if (endMonth && endDay) {
                 if (endMonth === startMonth && endDay === startDay) return startText;
-                if (endMonth === startMonth) return `${startText}~${endDayNum}일`;
-                return `${startText}~${endMonthNum}월 ${endDayNum}일`;
+                const endDayText = isPureEndDay ? `${Number(endDay)}일` : endDay;
+                if (endMonth === startMonth) return `${startText}~${endDayText}`;
+                return `${startText}~${endMonthNum}월 ${endDayText}`;
             }
             if (endMonth && !startDay) {
                 if (endMonth === startMonth) return startText;
@@ -633,7 +646,8 @@
             }
             if (!endMonth && endDay && startDay) {
                 if (endDay === startDay) return startText;
-                return `${startText}~${endDayNum}일`;
+                const endDayText = isPureEndDay ? `${Number(endDay)}일` : endDay;
+                return `${startText}~${endDayText}`;
             }
             return startText;
         }
@@ -678,9 +692,10 @@
                     ? parsed.timeline.map((item) => ({
                         id: item.id || `t-${Math.random().toString(36).slice(2, 8)}`,
                         month: String(item.month || "01").padStart(2, "0"),
-                        day: normalizeDay(item.day),
+                        day: normalizeDateText(item.day),
                         endMonth: item.endMonth ? String(item.endMonth).padStart(2, "0") : "",
-                        endDay: normalizeDay(item.endDay),
+                        endDay: normalizeDateText(item.endDay),
+                        dateLabel: normalizeDateText(item.dateLabel),
                         tier: item.tier === "main" ? "main" : "normal",
                         category: item.category === "together" ? "together" : (item.category === "youtube" ? "youtube" : "game"),
                         title: item.title || "",
@@ -749,7 +764,7 @@
         function compareTimelineItems(a, b) {
             const mDiff = Number(a.month) - Number(b.month);
             if (mDiff !== 0) return mDiff;
-            const dDiff = Number(a.day || 0) - Number(b.day || 0);
+            const dDiff = extractLeadingNumber(a.day) - extractLeadingNumber(b.day);
             if (dDiff !== 0) return dDiff;
             if (a.tier === "main" && b.tier !== "main") return -1;
             if (a.tier !== "main" && b.tier === "main") return 1;
@@ -1026,9 +1041,10 @@
                 if (!item) return;
                 titleEl.textContent = "타임라인 수정";
                 document.getElementById("tlMonthInput").value = item.month;
-                document.getElementById("tlDayInput").value = item.day ? Number(item.day) : "";
+                document.getElementById("tlDayInput").value = item.day || "";
                 document.getElementById("tlEndMonthInput").value = item.endMonth || "";
-                document.getElementById("tlEndDayInput").value = item.endDay ? Number(item.endDay) : "";
+                document.getElementById("tlEndDayInput").value = item.endDay || "";
+                document.getElementById("tlDateLabelInput").value = item.dateLabel || "";
                 document.getElementById("tlTierInput").value = item.tier === "main" ? "main" : "normal";
                 document.getElementById("tlCategoryInput").value = item.category;
                 document.getElementById("tlTitleInput").value = item.title;
@@ -1041,6 +1057,7 @@
                 document.getElementById("tlDayInput").value = "";
                 document.getElementById("tlEndMonthInput").value = "";
                 document.getElementById("tlEndDayInput").value = "";
+                document.getElementById("tlDateLabelInput").value = "";
                 document.getElementById("tlTierInput").value = "main";
                 document.getElementById("tlCategoryInput").value = "game";
                 document.getElementById("tlTitleInput").value = "";
@@ -1172,13 +1189,15 @@
             document.getElementById("cancelTimelineModal")?.addEventListener("click", closeTimelineModal);
             document.getElementById("saveTimelineModal")?.addEventListener("click", () => {
                 const endMonthVal = document.getElementById("tlEndMonthInput").value;
-                const endDayVal = normalizeDay(document.getElementById("tlEndDayInput").value);
+                const endDayVal = normalizeDateText(document.getElementById("tlEndDayInput").value);
+                const dateLabelVal = normalizeDateText(document.getElementById("tlDateLabelInput").value);
                 const payload = {
                     id: editingTimelineId || `t-${Date.now()}`,
                     month: document.getElementById("tlMonthInput").value,
-                    day: normalizeDay(document.getElementById("tlDayInput").value),
+                    day: normalizeDateText(document.getElementById("tlDayInput").value),
                     endMonth: endMonthVal || (endDayVal ? document.getElementById("tlMonthInput").value : ""),
                     endDay: endDayVal,
+                    dateLabel: dateLabelVal,
                     tier: document.getElementById("tlTierInput").value,
                     category: document.getElementById("tlCategoryInput").value,
                     title: document.getElementById("tlTitleInput").value.trim() || "제목 없음",

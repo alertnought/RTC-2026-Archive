@@ -327,7 +327,7 @@
             </div>
             <div class="grid grid-cols-2 gap-3 text-sm">
                 <label class="block space-y-1">
-                    <span class="text-gray-400 text-xs">월 (01~12)</span>
+                    <span class="text-gray-400 text-xs">시작 월 (01~12)</span>
                     <select id="tlMonthInput" class="w-full rounded-xl bg-canvasDark border border-borderSubtle px-3 py-2 text-white">
                         <option value="01">01월</option><option value="02">02월</option><option value="03">03월</option>
                         <option value="04">04월</option><option value="05">05월</option><option value="06">06월</option>
@@ -336,8 +336,23 @@
                     </select>
                 </label>
                 <label class="block space-y-1">
-                    <span class="text-gray-400 text-xs">일 (선택, 01~31)</span>
+                    <span class="text-gray-400 text-xs">시작 일 (선택, 01~31)</span>
                     <input id="tlDayInput" type="number" min="1" max="31" placeholder="미지정"
+                        class="w-full rounded-xl bg-canvasDark border border-borderSubtle px-3 py-2 text-white" />
+                </label>
+                <label class="block space-y-1">
+                    <span class="text-gray-400 text-xs">종료 월 (선택, 기간용)</span>
+                    <select id="tlEndMonthInput" class="w-full rounded-xl bg-canvasDark border border-borderSubtle px-3 py-2 text-white">
+                        <option value="">미지정</option>
+                        <option value="01">01월</option><option value="02">02월</option><option value="03">03월</option>
+                        <option value="04">04월</option><option value="05">05월</option><option value="06">06월</option>
+                        <option value="07">07월</option><option value="08">08월</option><option value="09">09월</option>
+                        <option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+                    </select>
+                </label>
+                <label class="block space-y-1">
+                    <span class="text-gray-400 text-xs">종료 일 (선택, 01~31)</span>
+                    <input id="tlEndDayInput" type="number" min="1" max="31" placeholder="미지정"
                         class="w-full rounded-xl bg-canvasDark border border-borderSubtle px-3 py-2 text-white" />
                 </label>
                 <label class="block space-y-1">
@@ -388,28 +403,28 @@
                     id: "games",
                     tab: "01. 게임 수",
                     title: "01. 올해 플레이했던 게임 수",
-                    desc: "유튜브 옥냥이, 올냥이 채널 업로드 기준 한 해 플레이한 게임 수(올라오지 않은 7개의 게임 제외)",
+                    desc: "2026년 한 해 동안 방송에서 마주한 게임 수와 전년 대비 증감 기록입니다.",
                     type: "compare",
-                    count2026: 97,
-                    count2025: 128,
+                    count2026: 128,
+                    count2025: 100,
                 },
                 {
                     id: "clips",
-                    tab: "02. 최다 조회수",
-                    title: "02. 2026 최다 조회수 TOP 3",
-                    subtitle: "2026년에 업로드된 단일 영상, 12월 31일 0시 기준",
-                    desc: "",
+                    tab: "02. 레전드 클립",
+                    title: "02. 레전드 클립 TOP 3",
+                    subtitle: "채팅창을 뒤집어 놓았던 대표 장면 모음",
+                    desc: "1등은 유튜브 영상으로 바로 확인하고, 순위별 기록을 함께 남길 수 있습니다.",
                     type: "ranking",
-                    top1Url: "https://youtu.be/0xXXNmAhcsg?si=lUGAicEU7Ue493bz",
-                    items: ["성세천하 2 : 여제의 탄생", "2위 클립 제목을 입력하세요", "3위 클립 제목을 입력하세요"],
+                    top1Url: "",
+                    items: ["1위 클립 제목을 입력하세요", "2위 클립 제목을 입력하세요", "3위 클립 제목을 입력하세요"],
                     rankRecords: ["1등 기록 소제목", "2등 기록 소제목", "3등 기록 소제목"],
                 },
                 {
                     id: "longest",
                     tab: "03. 최장 영상",
                     title: "03. 최장 영상 TOP 3",
-                    subtitle: "2026년에 업로드된 단일 영상 기준",
-                    desc: "",
+                    subtitle: "집중력과 체력을 모두 쏟아부었던 장기 러닝",
+                    desc: "가장 길게 함께 달렸던 방송 기록입니다.",
                     type: "ranking",
                     top1Url: "",
                     items: ["1위 장기 방송을 입력하세요", "2위 장기 방송을 입력하세요", "3위 장기 방송을 입력하세요"],
@@ -428,19 +443,7 @@
                 },
             ],
             timeline: [
-                { id: "t-01", month: "01", day: "01~02", tier: "main", category: "game", title: "방탈출 시뮬레이터 2 플레이", summary: "2026 첫 게임부터.....", url: "https://youtu.be/rhDtHn72MXQ?si=kFFu7a0NEymyYvBV&t=53112" },
-                { id: "t-01", month: "01", day: "05~08", tier: "main", category: "game", title: "FC 26 & PES 2021 플레이", summary: "불꽃축구 편", url: "https://www.youtube.com/c7qj03dfUzQ?t=16690s" },
-                { id: "t-01", month: "01", day: "09", tier: "normal", category: "game", title: "데들리 데이즈 플레이", summary: "좀비 생존 뱀서게임", url: "https://youtu.be/SA-tZMDc4rY?si=n8Sr27Uga-Fb_QE_&t=10106" },
-                { id: "t-01", month: "01", day: "01", tier: "main", category: "game", title: "1월 대표 게임", summary: "새해 첫 장기 프로젝트 또는 대표 방송을 기록하세요.", url: "" },
-                { id: "t-01", month: "01", day: "01", tier: "main", category: "game", title: "1월 대표 게임", summary: "새해 첫 장기 프로젝트 또는 대표 방송을 기록하세요.", url: "" },
-                { id: "t-01", month: "01", day: "01", tier: "main", category: "game", title: "1월 대표 게임", summary: "새해 첫 장기 프로젝트 또는 대표 방송을 기록하세요.", url: "" },
-                { id: "t-01", month: "01", day: "01", tier: "main", category: "game", title: "1월 대표 게임", summary: "새해 첫 장기 프로젝트 또는 대표 방송을 기록하세요.", url: "" },
-                { id: "t-01", month: "01", day: "01", tier: "main", category: "game", title: "1월 대표 게임", summary: "새해 첫 장기 프로젝트 또는 대표 방송을 기록하세요.", url: "" },
-                { id: "t-01", month: "01", day: "01", tier: "main", category: "game", title: "1월 대표 게임", summary: "새해 첫 장기 프로젝트 또는 대표 방송을 기록하세요.", url: "" },
-                { id: "t-01", month: "01", day: "01", tier: "main", category: "game", title: "1월 대표 게임", summary: "새해 첫 장기 프로젝트 또는 대표 방송을 기록하세요.", url: "" },
-                { id: "t-01", month: "01", day: "01", tier: "main", category: "game", title: "1월 대표 게임", summary: "새해 첫 장기 프로젝트 또는 대표 방송을 기록하세요.", url: "" },
-                { id: "t-01", month: "01", day: "01", tier: "main", category: "game", title: "1월 대표 게임", summary: "새해 첫 장기 프로젝트 또는 대표 방송을 기록하세요.", url: "" },
-                { id: "t-01", month: "01", day: "01", tier: "main", category: "game", title: "1월 대표 게임", summary: "새해 첫 장기 프로젝트 또는 대표 방송을 기록하세요.", url: "" },
+                { id: "t-01", month: "01", day: "", tier: "main", category: "game", title: "1월 대표 게임", summary: "새해 첫 장기 프로젝트 또는 대표 방송을 기록하세요.", url: "" },
                 { id: "t-02", month: "02", day: "", tier: "normal", category: "together", title: "2월 같이보기", summary: "인상 깊었던 같이보기 콘텐츠를 기록하세요.", url: "" },
                 { id: "t-03", month: "03", day: "", tier: "main", category: "game", title: "3월 대표 게임", summary: "화제성이 컸던 메인 타이틀을 기록하세요.", url: "" },
             ],
@@ -464,6 +467,37 @@
             if (!digits) return "";
             const num = Math.min(31, Math.max(1, Number(digits)));
             return String(num).padStart(2, "0");
+        }
+
+        function formatDateRangeLabel(item) {
+            const startMonth = String(item.month || "01").padStart(2, "0");
+            const startDay = normalizeDay(item.day);
+            const endMonthRaw = String(item.endMonth || "").trim();
+            const endMonth = endMonthRaw ? endMonthRaw.padStart(2, "0") : "";
+            const endDay = normalizeDay(item.endDay);
+
+            const startMonthNum = Number(startMonth);
+            const startDayNum = startDay ? Number(startDay) : 0;
+            const endMonthNum = endMonth ? Number(endMonth) : 0;
+            const endDayNum = endDay ? Number(endDay) : 0;
+
+            const startText = startDay ? `${startMonthNum}월 ${startDayNum}일` : `${startMonthNum}월`;
+
+            // 종료 월/일이 지정된 경우에만 범위 표기
+            if (endMonth && endDay) {
+                if (endMonth === startMonth && endDay === startDay) return startText;
+                if (endMonth === startMonth) return `${startText}~${endDayNum}일`;
+                return `${startText}~${endMonthNum}월 ${endDayNum}일`;
+            }
+            if (endMonth && !startDay) {
+                if (endMonth === startMonth) return startText;
+                return `${startMonthNum}월~${endMonthNum}월`;
+            }
+            if (!endMonth && endDay && startDay) {
+                if (endDay === startDay) return startText;
+                return `${startText}~${endDayNum}일`;
+            }
+            return startText;
         }
 
         function extractYouTubeId(url) {
@@ -507,6 +541,8 @@
                         id: item.id || `t-${Math.random().toString(36).slice(2, 8)}`,
                         month: String(item.month || "01").padStart(2, "0"),
                         day: normalizeDay(item.day),
+                        endMonth: item.endMonth ? String(item.endMonth).padStart(2, "0") : "",
+                        endDay: normalizeDay(item.endDay),
                         tier: item.tier === "main" ? "main" : "normal",
                         category: item.category === "together" ? "together" : (item.category === "youtube" ? "youtube" : "game"),
                         title: item.title || "",
@@ -717,8 +753,7 @@
                 const isMain = item.tier === "main";
                 const isNonGame = item.category === "together";
                 const isYoutube = item.category === "youtube";
-                const dayLabel = normalizeDay(item.day);
-                const dateLabel = dayLabel ? `${escapeHtml(item.month)}월 ${dayLabel}일` : `${escapeHtml(item.month)}월`;
+                const dateLabel = escapeHtml(formatDateRangeLabel(item));
                 const linkUrl = (item.url || "").trim();
                 const isSafeUrl = /^https?:\/\//i.test(linkUrl);
                 const youtubeId = extractYouTubeId(linkUrl);
@@ -854,6 +889,8 @@
                 titleEl.textContent = "타임라인 수정";
                 document.getElementById("tlMonthInput").value = item.month;
                 document.getElementById("tlDayInput").value = item.day ? Number(item.day) : "";
+                document.getElementById("tlEndMonthInput").value = item.endMonth || "";
+                document.getElementById("tlEndDayInput").value = item.endDay ? Number(item.endDay) : "";
                 document.getElementById("tlTierInput").value = item.tier === "main" ? "main" : "normal";
                 document.getElementById("tlCategoryInput").value = item.category;
                 document.getElementById("tlTitleInput").value = item.title;
@@ -864,6 +901,8 @@
                 titleEl.textContent = "타임라인 추가";
                 document.getElementById("tlMonthInput").value = "01";
                 document.getElementById("tlDayInput").value = "";
+                document.getElementById("tlEndMonthInput").value = "";
+                document.getElementById("tlEndDayInput").value = "";
                 document.getElementById("tlTierInput").value = "main";
                 document.getElementById("tlCategoryInput").value = "game";
                 document.getElementById("tlTitleInput").value = "";
@@ -994,10 +1033,14 @@
             document.getElementById("closeTimelineModal")?.addEventListener("click", closeTimelineModal);
             document.getElementById("cancelTimelineModal")?.addEventListener("click", closeTimelineModal);
             document.getElementById("saveTimelineModal")?.addEventListener("click", () => {
+                const endMonthVal = document.getElementById("tlEndMonthInput").value;
+                const endDayVal = normalizeDay(document.getElementById("tlEndDayInput").value);
                 const payload = {
                     id: editingTimelineId || `t-${Date.now()}`,
                     month: document.getElementById("tlMonthInput").value,
                     day: normalizeDay(document.getElementById("tlDayInput").value),
+                    endMonth: endMonthVal || (endDayVal ? document.getElementById("tlMonthInput").value : ""),
+                    endDay: endDayVal,
                     tier: document.getElementById("tlTierInput").value,
                     category: document.getElementById("tlCategoryInput").value,
                     title: document.getElementById("tlTitleInput").value.trim() || "제목 없음",

@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>2026 옥냥이 방송 결산 아카이브</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ["Inter", "Noto Sans KR", "sans-serif"],
+                    },
+                    colors: {
+                        rokOrange: "#eb8837",
+                        nonGameBlue: "#379aeb",
+                        canvasDark: "#0b0d12",
+                        cardDark: "#141821",
+                        borderSubtle: "rgba(255,255,255,0.1)",
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+            background-color: #0b0d12;
+            color: #f3f4f6;
+        }
+        body {
+            overflow: hidden;
+        }
+
+        /* 좌우 슬라이드 트랙 */
+        .slide-stage {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .slide-track {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transform: translate3d(calc(var(--slide-index, 0) * -100%), 0, 0);
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+        .slide-page {
+            flex: 0 0 100%;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .slide-nav-btn {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 35;
+            width: 48px;
+            height: 48px;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(20, 24, 33, 0.88);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+            transition: transform 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+        }
+        .slide-nav-btn:hover:not(:disabled) {
+            border-color: #eb8837;
+            color: #eb8837;
+            transform: translateY(-50%) scale(1.06);
+        }
+        .slide-nav-btn:disabled {
+            opacity: 0.25;
+            cursor: not-allowed;
+        }
+        @media (max-width: 640px) {
+            .slide-nav-btn {
+                width: 40px;
+                height: 40px;
+            }
+        }
+        .edit-toggle-fab {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 40;
+        }
+
+        /* 1235.PNG 스타일 메인 배너 + 우측 흰색 3선 스트라이프 */
+        .hero-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #f29444 0%, #eb8837 60%, #dc7623 100%);
+        }
+        .hero-three-stripes {
+            position: absolute;
+            top: -260px;
+            right: 40px;
+            width: 560px;
+            height: 620px;
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+            gap: 28px;
+            transform: rotate(-38deg);
+            transform-origin: top right;
+            pointer-events: none;
+            user-select: none;
+            z-index: 1;
+        }
+        .hero-three-stripes span {
+            display: block;
+            width: 44px;
+            height: 100%;
+            background: #ffffff;
+            border-radius: 8px;
+        }
+        @media (max-width: 768px) {
+            .hero-three-stripes {
+                top: -195px;
+                right: -30px;
+                width: 280px;
+                height: 360px;
+                gap: 16px;
+            }
+            .hero-three-stripes span {
+                width: 24px;
+            }
+        }
+
+        /* 리캡 1번 파트 블록 노출 애니메이션 */
+        @keyframes compareBlockReveal {
+            from { opacity: 0; transform: translateY(18px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .compare-reveal {
+            animation: compareBlockReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .compare-delay-1 { animation-delay: 0.05s; }
+        .compare-delay-2 { animation-delay: 0.14s; }
+        .compare-delay-3 { animation-delay: 0.22s; }
+
+        /* 타임라인 스크롤 줌/페이드 모션 */
+        .tl-motion-card {
+            transform: scale(var(--tl-scale, 0.96));
+            opacity: var(--tl-opacity, 0.65);
+            transition: transform 0.16s ease-out, opacity 0.16s ease-out;
+            will-change: transform, opacity;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-canvasDark text-gray-100 antialiased selection:bg-rokOrange selection:text-black">
+    <button id="editToggleBtn" type="button"
+        class="edit-toggle-fab hidden items-center gap-2 px-4 py-2.5 rounded-full bg-cardDark/90 border border-borderSubtle text-xs font-extrabold text-gray-200 shadow-xl hover:border-rokOrange hover:text-rokOrange transition">
+        <i class="fa-solid fa-pen-to-square"></i>
+        <span class="edit-label">편집 OFF</span>
+    </button>
+    <button id="prevSlideBtn" type="button" aria-label="이전 슬라이드"
+        class="slide-nav-btn left-3 sm:left-6">
+        <i class="fa-solid fa-chevron-left"></i>
+    </button>
+    <button id="nextSlideBtn" type="button" aria-label="다음 슬라이드"
+        class="slide-nav-btn right-3 sm:right-6">
+        <i class="fa-solid fa-chevron-right"></i>
+    </button>
+
+    <div class="slide-stage">
+        <div id="slideTrack" class="slide-track">
+            <!-- 슬라이드 0: 메인 배너 -->
+            <section class="slide-page" data-slide="0">
+                <div id="top" class="max-w-6xl mx-auto min-h-full px-4 sm:px-6 py-10 sm:py-14 flex items-center justify-center">
+                    <div class="w-full hero-card rounded-[28px] px-8 py-14 sm:px-16 sm:py-20 shadow-2xl border border-black/10">
+                        <div class="hero-three-stripes" aria-hidden="true">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <div class="relative z-10 max-w-3xl space-y-6">
+                            <h1 class="font-black text-[2.7rem] sm:text-[4.5rem] leading-[1.08] tracking-[-0.03em] text-black">
+                                <span class="block">2026 <span class="text-white">옥냥이</span></span>
+                                <span class="block mt-1">방송 <span class="text-white">결산</span> <span class="text-black">아카이브</span></span>
+                            </h1>
+                            <p class="text-base sm:text-xl font-bold text-black/85 tracking-[-0.01em]">
+                                2026년 한 해, 옥냥이님과 즐겼던 1년을 돌아보는 시간
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 슬라이드 1~4: 2026 RTC RECAP 개별 슬라이드 -->
+            <section class="slide-page" data-slide="1">
+                <div class="max-w-6xl mx-auto min-h-full px-4 sm:px-6 py-10 sm:py-14 flex flex-col justify-center space-y-6">
+                    <div class="flex flex-wrap items-end justify-between gap-4">
+                        <h2 class="text-2xl sm:text-3xl font-black text-white">2026 RTC RECAP</h2>
+                        <button type="button" data-recap-edit="0"
+                            class="recap-chapter-edit-btn hidden items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cardDark border border-borderSubtle text-xs font-bold text-gray-200 hover:border-rokOrange hover:text-rokOrange transition">
+                            <i class="fa-solid fa-sliders"></i>
+                            <span>이 챕터 수정</span>
+                        </button>
+                    </div>
+                    <div id="recapStage0" class="bg-cardDark border border-borderSubtle rounded-3xl p-6 sm:p-8 shadow-xl"></div>
+                </div>
+            </section>
+
+            <section class="slide-page" data-slide="2">
+                <div class="max-w-6xl mx-auto min-h-full px-4 sm:px-6 py-10 sm:py-14 flex flex-col justify-center space-y-6">
+                    <div class="flex flex-wrap items-end justify-between gap-4">
+                        <h2 class="text-2xl sm:text-3xl font-black text-white">2026 RTC RECAP</h2>
+                        <button type="button" data-recap-edit="1"
+                            class="recap-chapter-edit-btn hidden items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cardDark border border-borderSubtle text-xs font-bold text-gray-200 hover:border-rokOrange hover:text-rokOrange transition">
+                            <i class="fa-solid fa-sliders"></i>
+                            <span>이 챕터 수정</span>
+                        </button>
+                    </div>
+                    <div id="recapStage1" class="bg-cardDark border border-borderSubtle rounded-3xl p-6 sm:p-8 shadow-xl"></div>
+                </div>
+            </section>
+
+            <section class="slide-page" data-slide="3">
+                <div class="max-w-6xl mx-auto min-h-full px-4 sm:px-6 py-10 sm:py-14 flex flex-col justify-center space-y-6">
+                    <div class="flex flex-wrap items-end justify-between gap-4">
+                        <h2 class="text-2xl sm:text-3xl font-black text-white">2026 RTC RECAP</h2>
+                        <button type="button" data-recap-edit="2"
+                            class="recap-chapter-edit-btn hidden items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cardDark border border-borderSubtle text-xs font-bold text-gray-200 hover:border-rokOrange hover:text-rokOrange transition">
+                            <i class="fa-solid fa-sliders"></i>
+                            <span>이 챕터 수정</span>
+                        </button>
+                    </div>
+                    <div id="recapStage2" class="bg-cardDark border border-borderSubtle rounded-3xl p-6 sm:p-8 shadow-xl"></div>
+                </div>
+            </section>
+
+            <section class="slide-page" data-slide="4">
+                <div class="max-w-6xl mx-auto min-h-full px-4 sm:px-6 py-10 sm:py-14 flex flex-col justify-center space-y-6">
+                    <div class="flex flex-wrap items-end justify-between gap-4">
+                        <h2 class="text-2xl sm:text-3xl font-black text-white">2026 RTC RECAP</h2>
+                        <button type="button" data-recap-edit="3"
+                            class="recap-chapter-edit-btn hidden items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cardDark border border-borderSubtle text-xs font-bold text-gray-200 hover:border-rokOrange hover:text-rokOrange transition">
+                            <i class="fa-solid fa-sliders"></i>
+                            <span>이 챕터 수정</span>
+                        </button>
+                    </div>
+                    <div id="recapStage3" class="bg-cardDark border border-borderSubtle rounded-3xl p-6 sm:p-8 shadow-xl"></div>
+                </div>
+            </section>
+
+            <!-- 슬라이드 5: 연간 타임라인 + 마무리 문구 -->
+            <section id="timeline" class="slide-page" data-slide="5">
+                <div class="max-w-6xl mx-auto min-h-full px-4 sm:px-6 py-10 sm:py-14 flex flex-col justify-center space-y-12">
+                    <div class="space-y-6">
+                        <div class="flex flex-wrap items-end justify-between gap-4">
+                            <div>
+                                <h2 class="text-2xl sm:text-3xl font-black text-white">연간 타임라인</h2>
+                            </div>
+                            <button id="addTimelineBtn" type="button"
+                                class="hidden items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-rokOrange text-black hover:brightness-110 transition">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>항목 추가</span>
+                            </button>
+                        </div>
+
+                        <div id="timelineFilters" class="flex flex-wrap gap-2">
+                            <button type="button" data-filter="all" class="tl-filter px-3.5 py-2 rounded-xl text-xs font-bold border transition">전체</button>
+                            <button type="button" data-filter="main" class="tl-filter px-3.5 py-2 rounded-xl text-xs font-bold border transition">메인</button>
+                            <button type="button" data-filter="normal" class="tl-filter px-3.5 py-2 rounded-xl text-xs font-bold border transition">일반</button>
+                            <button type="button" data-filter="game" class="tl-filter px-3.5 py-2 rounded-xl text-xs font-bold border transition">게임</button>
+                            <button type="button" data-filter="together" class="tl-filter px-3.5 py-2 rounded-xl text-xs font-bold border transition">같이보기</button>
+                            <button type="button" data-filter="youtube" class="tl-filter px-3.5 py-2 rounded-xl text-xs font-bold border transition">유튜브 출연</button>
+                        </div>
+
+                        <div id="timelineList" class="relative pl-6 sm:pl-8 border-l-2 border-white/15 space-y-6"></div>
+                    </div>
+
+                    <!-- 마지막 슬라이드 하단 감사 문구 -->
+                    <footer class="border-t border-borderSubtle pt-10 pb-6 text-center space-y-2">
+                        <p class="text-sm sm:text-base font-semibold text-gray-200">
+                            2026년에도 좋은 게임들과 함께해 주셔서 감사합니다. 2027년에도 잘 부탁드립니다!
+                        </p>
+                        <p class="text-xs font-mono tracking-widest text-gray-500">2026 RTC ARCHIVE</p>
+                    </footer>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- 리캡 수정 모달 -->
+    <div id="recapModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+        <div class="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl bg-cardDark border border-borderSubtle p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-black text-white">리캡 챕터 수정</h3>
+                <button type="button" id="closeRecapModal" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="space-y-3 text-sm">
+                <label class="block space-y-1">
+                    <span class="text-gray-400 text-xs">챕터 제목</span>
+                    <input id="recapTitleInput" type="text" class="w-full rounded-xl bg-canvasDark border border-borderSubtle px-3 py-2 text-white" />
+                </label>
+                <label class="block space-y-1">
+                    <span class="text-gray-400 text-xs">소제목 / 설명</span>
+                    <textarea id="recapDescInput" rows="2" class="w-full rounded-xl bg-canvasDark border border-borderSubtle px-3 py-2 text-white"></textarea>
+                </label>
+                <div id="recapExtraFields" class="space-y-3"></div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" id="cancelRecapModal" class="px-4 py-2 rounded-xl text-xs font-bold bg-white/10 text-gray-200">취소</button>
+                <button type="button" id="saveRecapModal" class="px-4 py-2 rounded-xl text-xs font-bold bg-rokOrange text-black">저장</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 타임라인 추가/수정 모달 -->
+    <div id="timelineModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+        <div class="w-full max-w-lg rounded-2xl bg-cardDark border border-borderSubtle p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="timelineModalTitle" class="text-lg font-black text-white">타임라인 수정</h3>
+                <button type="button" id="closeTimelineModal" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-sm">
+                <label class="block space-y-1">
+                    <span class="text-gray-400 text-xs">월 (01~12)</span>
+                    <select id="tlMonthInput" class="w-full rounded-xl bg-canvasDark border border-borderSubtle px-3 py-2 text-white">
+                        <option value="01">01월</option><option value="02">02월</option><option value="03">03월</option>
+                        <option value="04">04월</option><option value="05">05월</option><option value="06">06월</option>
+                        <option value="07">07월</option><option value="08">08월</option><option value="09">09월</option>
+                        <option value="10">10월</option><option value="11">11월</option><option value="12">12월</option>
+                    </select>
+                </label>
+                <label class="block space-y-1">
+                    <span class="text-gray-400 text-xs">일 (선택, 01~31)</span>
+                    <input id="tlDayInput" type="number" min="1" max="31" placeholder="미지정"
+                        class="w-full rounded-xl bg-canvasDark border border-borderSubtle px-3 py-2 text-white" />
+                </label>
+                <label class="block space-y-1">
+                    <span class="text-gray-400 text-xs">중요도</span>
+                    <select id="tlTierInput" class="w-full rounded-xl bg-canvasDark border border-borderSubtle px-3 py-2 text-white">
+                        <option value="main">메인</option>
+                        <option value="normal">일반</option>
+                    </select>
+                </label>
+                <label class="block space-y-1">
+                    <span class="text-gray-400 text-xs">콘텐츠 구분</span>
+                    <select id="tlCategoryInput" class="w-full rounded-xl bg-canvasDark border border-borderSubtle px-3 py-2 text-white">
+                        <option value="game">게임</option>
+                        <option value="together">같이보기</option>
+                        <option value="youtube">유튜브 출연</option>
+                    </select>
+                </label>
+                <label class="col-span-2 block space-y-1">
+                    <span class="text-gray-400 text-xs">대표 사건 / 게임</span>
+                    <input id="tlTitleInput" type="text" class="w-full rounded-xl bg-canvasDark border border-borderSubtle px-3 py-2 text-white" />
+                </label>
+                <label class="col-span-2 block space-y-1">
+                    <span class="text-gray-400 text-xs">요약</span>
+                    <textarea id="tlSummaryInput" rows="3" class="w-full rounded-xl bg-canvasDark border border-borderSubtle px-3 py-2 text-white"></textarea>
+                </label>
+                <label class="col-span-2 block space-y-1">
+                    <span class="text-gray-400 text-xs">관련 URL (메인은 YouTube 즉시 임베드, 일반은 YT 버튼만 노출)</span>
+                    <input id="tlUrlInput" type="url" placeholder="https://www.youtube.com/watch?v=..."
+                        class="w-full rounded-xl bg-canvasDark border border-borderSubtle px-3 py-2 text-white" />
+                </label>
+            </div>
+            <div class="flex items-center justify-between pt-2">
+                <button type="button" id="deleteTimelineBtn" class="hidden px-3.5 py-2 rounded-xl text-xs font-bold bg-red-500/20 text-red-300 border border-red-500/40">삭제</button>
+                <div class="flex gap-2 ml-auto">
+                    <button type="button" id="cancelTimelineModal" class="px-4 py-2 rounded-xl text-xs font-bold bg-white/10 text-gray-200">취소</button>
+                    <button type="button" id="saveTimelineModal" class="px-4 py-2 rounded-xl text-xs font-bold bg-rokOrange text-black">저장</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = "rtc_2026_archive_site_v1";
+
+        const DEFAULT_DATA = {
+            recap: [
+                {
+                    id: "games",
+                    tab: "01. 게임 수",
+                    title: "01. 올해 플레이했던 게임 수",
+                    desc: "2026년 한 해 동안 방송에서 마주한 게임 수와 전년 대비 증감 기록입니다.",
+                    type: "compare",
+                    count2026: 100,
+                    count2025: 84,
+                },
+                {
+                    id: "clips",
+                    tab: "02. 레전드 클립",
+                    title: "02. 레전드 클립 TOP 3",
+                    subtitle: "채팅창을 뒤집어 놓았던 대표 장면 모음",
+                    desc: "1등은 유튜브 영상으로 바로 확인하고, 순위별 기록을 함께 남길 수 있습니다.",
+                    type: "ranking",
+                    top1Url: "",
+                    items: ["1위 클립 제목을 입력하세요", "2위 클립 제목을 입력하세요", "3위 클립 제목을 입력하세요"],
+                    rankRecords: ["1등 기록 소제목", "2등 기록 소제목", "3등 기록 소제목"],
+                },
+                {
+                    id: "longest",
+                    tab: "03. 최장 영상",
+                    title: "03. 최장 영상 TOP 3",
+                    subtitle: "집중력과 체력을 모두 쏟아부었던 장기 러닝",
+                    desc: "가장 길게 함께 달렸던 방송 기록입니다.",
+                    type: "ranking",
+                    top1Url: "",
+                    items: ["1위 장기 방송을 입력하세요", "2위 장기 방송을 입력하세요", "3위 장기 방송을 입력하세요"],
+                    rankRecords: ["1등 기록 소제목", "2등 기록 소제목", "3등 기록 소제목"],
+                },
+                {
+                    id: "viewer",
+                    tab: "04. 시청자 픽",
+                    title: "04. 시청자 픽 TOP 3",
+                    subtitle: "커뮤니티에서 가장 많이 언급된 올해의 pick",
+                    desc: "시청자 추천작 TOP 3 기록입니다.",
+                    type: "ranking",
+                    top1Url: "",
+                    items: ["1위 추천작을 입력하세요", "2위 추천작을 입력하세요", "3위 추천작을 입력하세요"],
+                    rankRecords: ["1등 기록 소제목", "2등 기록 소제목", "3등 기록 소제목"],
+                },
+            ],
+            timeline: [
+                { id: "t-01", month: "01", day: "", tier: "main", category: "game", title: "1월 대표 게임", summary: "새해 첫 장기 프로젝트 또는 대표 방송을 기록하세요.", url: "" },
+                { id: "t-02", month: "02", day: "", tier: "normal", category: "together", title: "2월 같이보기", summary: "인상 깊었던 같이보기 콘텐츠를 기록하세요.", url: "" },
+                { id: "t-03", month: "03", day: "", tier: "main", category: "game", title: "3월 대표 게임", summary: "화제성이 컸던 메인 타이틀을 기록하세요.", url: "" },
+            ],
+        };
+
+        function cloneDefaultData() {
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function normalizeDay(day) {
+            const digits = String(day || "").replace(/\D/g, "");
+            if (!digits) return "";
+            const num = Math.min(31, Math.max(1, Number(digits)));
+            return String(num).padStart(2, "0");
+        }
+
+        function extractYouTubeId(url) {
+            if (!url) return "";
+            try {
+                const parsed = new URL(url.trim());
+                const host = parsed.hostname.replace(/^www\./, "");
+                if (host === "youtu.be") {
+                    return parsed.pathname.replace(/^\/+/, "").split("/")[0] || "";
+                }
+                if (host === "youtube.com" || host === "m.youtube.com" || host === "music.youtube.com") {
+                    if (parsed.pathname === "/watch") return parsed.searchParams.get("v") || "";
+                    const parts = parsed.pathname.split("/").filter(Boolean);
+                    if (["embed", "shorts", "live", "v"].includes(parts[0])) return parts[1] || "";
+                }
+            } catch (e) {
+                return "";
+            }
+            return "";
+        }
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return cloneDefaultData();
+                const parsed = JSON.parse(raw);
+                const fallback = cloneDefaultData();
+                const recap = Array.isArray(parsed.recap) && parsed.recap.length === 4
+                    ? parsed.recap.map((ch, i) => ({
+                        ...fallback.recap[i],
+                        ...ch,
+                        subtitle: ch.subtitle ?? fallback.recap[i].subtitle ?? "",
+                        top1Url: ch.top1Url || "",
+                        items: Array.isArray(ch.items) ? ch.items.slice(0, 3) : fallback.recap[i].items,
+                        rankRecords: Array.isArray(ch.rankRecords) ? ch.rankRecords.slice(0, 3) : (fallback.recap[i].rankRecords || ["", "", ""]),
+                    }))
+                    : fallback.recap;
+
+                const timeline = Array.isArray(parsed.timeline)
+                    ? parsed.timeline.map((item) => ({
+                        id: item.id || `t-${Math.random().toString(36).slice(2, 8)}`,
+                        month: String(item.month || "01").padStart(2, "0"),
+                        day: normalizeDay(item.day),
+                        tier: item.tier === "main" ? "main" : "normal",
+                        category: item.category === "together" ? "together" : (item.category === "youtube" ? "youtube" : "game"),
+                        title: item.title || "",
+                        summary: item.summary || "",
+                        url: item.url || "",
+                    }))
+                    : fallback.timeline;
+
+                return { recap, timeline };
+            } catch (e) {
+                return cloneDefaultData();
+            }
+        }
+
+        let stateData = loadData();
+        let editMode = false;
+        let activeRecapIndex = 0;
+        let activeFilter = "all";
+        let editingTimelineId = null;
+        let activeSlideIndex = 0;
+
+        function setSlideIndex(idx) {
+            const track = document.getElementById("slideTrack");
+            const pages = document.querySelectorAll(".slide-page");
+            const total = pages.length || 1;
+            activeSlideIndex = Math.max(0, Math.min(total - 1, idx));
+            if (track) {
+                track.style.setProperty("--slide-index", String(activeSlideIndex));
+            }
+            const prevBtn = document.getElementById("prevSlideBtn");
+            const nextBtn = document.getElementById("nextSlideBtn");
+            if (prevBtn) prevBtn.disabled = activeSlideIndex === 0;
+            if (nextBtn) nextBtn.disabled = activeSlideIndex === total - 1;
+            requestAnimationFrame(updateTimelineScrollMotion);
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(stateData));
+            } catch (e) {}
+        }
+
+        function updateEditVisibility() {
+            const params = new URLSearchParams(window.location.search);
+            const allowEditUi = editMode || window.location.hash === "#edit" || params.get("edit") === "1";
+            const toggleBtn = document.getElementById("editToggleBtn");
+            if (toggleBtn) {
+                toggleBtn.classList.toggle("hidden", !allowEditUi);
+                toggleBtn.classList.toggle("flex", allowEditUi);
+                toggleBtn.classList.toggle("border-rokOrange", editMode);
+                toggleBtn.classList.toggle("text-rokOrange", editMode);
+                const label = toggleBtn.querySelector(".edit-label");
+                if (label) label.textContent = editMode ? "편집 ON" : "편집 OFF";
+            }
+            document.querySelectorAll(".recap-chapter-edit-btn").forEach((btn) => {
+                btn.classList.toggle("hidden", !editMode);
+                btn.classList.toggle("inline-flex", editMode);
+            });
+            const addTimelineBtn = document.getElementById("addTimelineBtn");
+            if (addTimelineBtn) {
+                addTimelineBtn.classList.toggle("hidden", !editMode);
+                addTimelineBtn.classList.toggle("flex", editMode);
+            }
+        }
+
+        function compareTimelineItems(a, b) {
+            const mDiff = Number(a.month) - Number(b.month);
+            if (mDiff !== 0) return mDiff;
+            const dDiff = Number(a.day || 0) - Number(b.day || 0);
+            if (dDiff !== 0) return dDiff;
+            if (a.tier === "main" && b.tier !== "main") return -1;
+            if (a.tier !== "main" && b.tier === "main") return 1;
+            return 0;
+        }
+
+        function updateTimelineScrollMotion() {
+            const cards = document.querySelectorAll(".tl-motion-card");
+            const timelinePage = document.querySelector('.slide-page[data-slide="5"]');
+            if (!cards.length) return;
+            const pageRect = timelinePage ? timelinePage.getBoundingClientRect() : { top: 0, height: window.innerHeight || 800 };
+            const center = pageRect.top + pageRect.height * 0.5;
+            const radius = Math.max(300, pageRect.height * 0.65);
+
+            cards.forEach((card) => {
+                const r = card.getBoundingClientRect();
+                const cardCenter = r.top + r.height * 0.5;
+                const dist = Math.abs(center - cardCenter);
+                const ratio = Math.max(0, 1 - dist / radius);
+                const scale = (0.95 + ratio * 0.05).toFixed(3);
+                const opacity = (0.62 + ratio * 0.38).toFixed(3);
+                card.style.setProperty("--tl-scale", scale);
+                card.style.setProperty("--tl-opacity", opacity);
+            });
+        }
+
+        function buildRecapMarkup(current) {
+            if (current.type === "compare") {
+                const diff = Number(current.count2026 || 0) - Number(current.count2025 || 0);
+                const sign = diff > 0 ? "+" : "";
+                return `
+                    <h3 class="text-2xl sm:text-3xl font-black text-white">${escapeHtml(current.title)}</h3>
+                    <p class="text-sm text-gray-400 mt-1">${escapeHtml(current.desc)}</p>
+                    <div class="space-y-4 mt-6">
+                        <div class="rounded-2xl bg-gradient-to-br from-canvasDark to-[#1d2230] border-2 border-rokOrange/60 p-7 compare-reveal compare-delay-1">
+                            <p class="text-xs font-bold text-rokOrange">2026년</p>
+                            <p class="text-5xl sm:text-6xl font-black text-rokOrange mt-2">${escapeHtml(current.count2026)}</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="rounded-2xl bg-canvasDark border border-borderSubtle p-6 compare-reveal compare-delay-2">
+                                <p class="text-xs text-gray-400">2025년</p>
+                                <p class="text-4xl font-black text-white mt-1">${escapeHtml(current.count2025)}</p>
+                            </div>
+                            <div class="rounded-2xl bg-canvasDark border border-borderSubtle p-6 compare-reveal compare-delay-3">
+                                <p class="text-xs text-gray-400">전년 대비</p>
+                                <p class="text-4xl font-black text-nonGameBlue mt-1">${sign}${diff}</p>
+                            </div>
+                        </div>
+                    </div>`;
+            }
+
+            const items = current.items || ["", "", ""];
+            const records = current.rankRecords || ["", "", ""];
+            const ytId = extractYouTubeId(current.top1Url || "");
+            const top1Embed = ytId ? `
+                <div class="mt-4 relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-borderSubtle">
+                    <iframe
+                        src="https://www.youtube-nocookie.com/embed/${escapeHtml(ytId)}"
+                        title="${escapeHtml(items[0] || "1등 영상")}"
+                        class="w-full h-full"
+                        loading="lazy"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allowfullscreen></iframe>
+                </div>` : "";
+
+            return `
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <div>
+                        <h3 class="text-2xl sm:text-3xl font-black text-white">${escapeHtml(current.title)}</h3>
+                        ${current.subtitle ? `<p class="text-sm font-bold text-rokOrange mt-1">${escapeHtml(current.subtitle)}</p>` : ""}
+                    </div>
+                    <p class="text-xs text-gray-400">${escapeHtml(current.desc || "")}</p>
+                </div>
+                <div class="mt-6 space-y-4">
+                    <div class="rounded-2xl bg-gradient-to-br from-canvasDark to-[#1d2230] border-2 border-rokOrange/60 p-6">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-rokOrange text-black text-xs font-black">1등 · TOP 1</span>
+                            ${current.top1Url && /^https?:\/\//i.test(current.top1Url) ? `
+                                <a href="${escapeHtml(current.top1Url)}" target="_blank" rel="noopener noreferrer"
+                                    class="text-xs font-bold text-rokOrange hover:underline">원본 링크</a>` : ""}
+                        </div>
+                        <p class="text-xl sm:text-2xl font-black text-white mt-3">${escapeHtml(items[0] || "")}</p>
+                        ${records[0] ? `<p class="text-sm font-medium text-gray-400 mt-1.5 pl-3 border-l-2 border-rokOrange/70">${escapeHtml(records[0])}</p>` : ""}
+                        ${top1Embed}
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="rounded-2xl bg-canvasDark border border-borderSubtle p-5">
+                            <span class="px-2.5 py-1 rounded-lg bg-white/10 text-gray-200 text-xs font-black">2등 · TOP 2</span>
+                            <p class="text-lg font-extrabold text-white mt-3">${escapeHtml(items[1] || "")}</p>
+                            ${records[1] ? `<p class="text-xs sm:text-sm font-medium text-gray-400 mt-1.5 pl-2.5 border-l-2 border-white/25">${escapeHtml(records[1])}</p>` : ""}
+                        </div>
+                        <div class="rounded-2xl bg-canvasDark border border-borderSubtle p-5">
+                            <span class="px-2.5 py-1 rounded-lg bg-white/10 text-gray-200 text-xs font-black">3등 · TOP 3</span>
+                            <p class="text-lg font-extrabold text-white mt-3">${escapeHtml(items[2] || "")}</p>
+                            ${records[2] ? `<p class="text-xs sm:text-sm font-medium text-gray-400 mt-1.5 pl-2.5 border-l-2 border-white/25">${escapeHtml(records[2])}</p>` : ""}
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function renderRecap() {
+            stateData.recap.forEach((ch, idx) => {
+                const stageEl = document.getElementById(`recapStage${idx}`);
+                if (stageEl) {
+                    stageEl.innerHTML = buildRecapMarkup(ch);
+                }
+            });
+            updateEditVisibility();
+        }
+
+        function renderTimeline() {
+            const listEl = document.getElementById("timelineList");
+            document.querySelectorAll(".tl-filter").forEach((btn) => {
+                const active = btn.dataset.filter === activeFilter;
+                btn.className = `tl-filter px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
+                    active ? "bg-rokOrange text-black border-rokOrange" : "bg-cardDark text-gray-300 border-borderSubtle hover:border-white/30"
+                }`;
+            });
+
+            const filtered = stateData.timeline
+                .filter((item) => {
+                    if (activeFilter === "all") return true;
+                    if (activeFilter === "main") return item.tier === "main";
+                    if (activeFilter === "normal") return item.tier !== "main";
+                    if (activeFilter === "game") return item.category === "game";
+                    if (activeFilter === "together") return item.category === "together";
+                    if (activeFilter === "youtube") return item.category === "youtube";
+                    return true;
+                })
+                .sort(compareTimelineItems);
+
+            if (!filtered.length) {
+                listEl.innerHTML = `<div class="rounded-2xl bg-cardDark border border-borderSubtle p-6 text-sm text-gray-400">조건에 맞는 타임라인 항목이 없습니다.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map((item) => {
+                const isMain = item.tier === "main";
+                const isNonGame = item.category === "together";
+                const isYoutube = item.category === "youtube";
+                const dayLabel = normalizeDay(item.day);
+                const dateLabel = dayLabel ? `${escapeHtml(item.month)}월 ${dayLabel}일` : `${escapeHtml(item.month)}월`;
+                const linkUrl = (item.url || "").trim();
+                const isSafeUrl = /^https?:\/\//i.test(linkUrl);
+                const youtubeId = extractYouTubeId(linkUrl);
+                const linkBtnClass = isNonGame
+                    ? "bg-nonGameBlue/15 text-nonGameBlue border-nonGameBlue/40 hover:bg-nonGameBlue hover:text-black"
+                    : (isYoutube
+                        ? "bg-red-500/15 text-red-300 border-red-500/40 hover:bg-red-500 hover:text-white"
+                        : "bg-rokOrange/15 text-rokOrange border-rokOrange/40 hover:bg-rokOrange hover:text-black");
+                const inlineYtHtml = (!isMain && isSafeUrl) ? `
+                    <a href="${escapeHtml(linkUrl)}" target="_blank" rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border transition ${linkBtnClass}">
+                        <i class="fa-brands fa-youtube text-xs"></i>
+                        <span>YT</span>
+                    </a>` : "";
+
+                const mainEmbedHtml = (isMain && youtubeId) ? `
+                    <div class="pt-3">
+                        <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-borderSubtle shadow-lg">
+                            <iframe
+                                src="https://www.youtube-nocookie.com/embed/${escapeHtml(youtubeId)}"
+                                title="${escapeHtml(item.title)} YouTube 플레이어"
+                                class="w-full h-full"
+                                loading="lazy"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen></iframe>
+                        </div>
+                    </div>` : "";
+
+                const mainLinkHtml = (isMain && isSafeUrl) ? `
+                    ${mainEmbedHtml}
+                    <div class="pt-2">
+                        <a href="${escapeHtml(linkUrl)}" target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition ${linkBtnClass}">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            <span>원본 링크</span>
+                        </a>
+                    </div>` : "";
+
+                const dotColor = isNonGame ? "bg-nonGameBlue" : (isYoutube ? "bg-red-500" : "bg-rokOrange");
+                const categoryBadgeClass = isNonGame
+                    ? "bg-nonGameBlue/20 text-nonGameBlue"
+                    : (isYoutube ? "bg-red-500/20 text-red-300" : "bg-rokOrange/20 text-rokOrange");
+                const categoryLabel = isNonGame ? "같이보기" : (isYoutube ? "유튜브 출연" : "게임");
+                const cardClass = isMain
+                    ? "p-6 sm:p-7 rounded-3xl bg-gradient-to-br from-cardDark to-[#1b202d] border border-rokOrange/40 shadow-xl"
+                    : "p-5 rounded-2xl bg-cardDark border border-borderSubtle";
+
+                return `
+                    <article class="relative tl-motion-card">
+                        <span class="absolute -left-[33px] sm:-left-[41px] top-6 w-4 h-4 rounded-full ${dotColor} ring-4 ring-canvasDark ${isMain ? "scale-125" : ""}"></span>
+                        <div class="${cardClass} space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-xs font-black text-white bg-white/10 px-2.5 py-1 rounded-lg">${dateLabel}</span>
+                                    ${isMain ? `<span class="text-[11px] font-black px-2 py-0.5 rounded-md bg-rokOrange text-black">메인</span>` : `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-white/10 text-gray-300">일반</span>`}
+                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${categoryBadgeClass}">${categoryLabel}</span>
+                                    ${inlineYtHtml}
+                                </div>
+                                ${editMode ? `<button type="button" data-edit-tl="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-white">수정</button>` : ""}
+                            </div>
+                            <h3 class="${isMain ? "text-xl sm:text-2xl" : "text-lg"} font-black text-white">${escapeHtml(item.title)}</h3>
+                            <p class="text-sm text-gray-300 leading-relaxed">${escapeHtml(item.summary)}</p>
+                            ${mainLinkHtml}
+                        </div>
+                    </article>`;
+            }).join("");
+
+            listEl.querySelectorAll("[data-edit-tl]").forEach((btn) => {
+                btn.addEventListener("click", () => openTimelineModal(btn.dataset.editTl));
+            });
+
+            requestAnimationFrame(updateTimelineScrollMotion);
+        }
+
+        function openRecapModal() {
+            const ch = stateData.recap[activeRecapIndex];
+            document.getElementById("recapTitleInput").value = ch.title || "";
+            document.getElementById("recapDescInput").value = ch.desc || "";
+            const extra = document.getElementById("recapExtraFields");
+
+            if (ch.type === "compare") {
+                extra.innerHTML = `
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="block space-y-1"><span class="text-gray-400 text-xs">2026년</span><input id="recap2026Input" type="number" value="${escapeHtml(ch.count2026)}" class="w-full rounded-xl bg-canvasDark border border-borderSubtle px-3 py-2 text-white" /></label>
+                        <label class="block space-y-1"><span class="text-gray-400 text-xs">2025년</span><input id="recap2025Input" type="number" value="${escapeHtml(ch.count2025)}" class="w-full rounded-xl bg-canvasDark border border-borderSubtle px-3 py-2 text-white" /></label>
+                    </div>`;
+            } else {
+                const items = ch.items || ["", "", ""];
+                const records = ch.rankRecords || ["", "", ""];
+                extra.innerHTML = `
+                    <label class="block space-y-1">
+                        <span class="text-gray-400 text-xs">부문 소제목</span>
+                        <input id="recapSubtitleInput" type="text" value="${escapeHtml(ch.subtitle || "")}" class="w-full rounded-xl bg-canvasDark border border-borderSubtle px-3 py-2 text-white" />
+                    </label>
+                    <label class="block space-y-1">
+                        <span class="text-gray-400 text-xs">1등 유튜브 URL</span>
+                        <input id="recapTop1UrlInput" type="url" value="${escapeHtml(ch.top1Url || "")}" placeholder="https://www.youtube.com/watch?v=..." class="w-full rounded-xl bg-canvasDark border border-borderSubtle px-3 py-2 text-white" />
+                    </label>
+                    ${[0, 1, 2].map((i) => `
+                        <div class="rounded-xl bg-canvasDark/70 border border-borderSubtle p-3 space-y-2">
+                            <label class="block space-y-1">
+                                <span class="text-rokOrange text-xs font-bold">${i + 1}등 제목</span>
+                                <input data-rank-idx="${i}" type="text" value="${escapeHtml(items[i] || "")}" class="w-full rounded-xl bg-canvasDark border border-borderSubtle px-3 py-2 text-white" />
+                            </label>
+                            <label class="block space-y-1">
+                                <span class="text-gray-400 text-xs">${i + 1}등 기록 소제목</span>
+                                <input data-record-idx="${i}" type="text" value="${escapeHtml(records[i] || "")}" class="w-full rounded-xl bg-canvasDark border border-borderSubtle px-3 py-2 text-white" />
+                            </label>
+                        </div>
+                    `).join("")}`;
+            }
+
+            const modal = document.getElementById("recapModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeRecapModal() {
+            const modal = document.getElementById("recapModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function openTimelineModal(id = null) {
+            editingTimelineId = id;
+            const delBtn = document.getElementById("deleteTimelineBtn");
+            const titleEl = document.getElementById("timelineModalTitle");
+
+            if (id) {
+                const item = stateData.timeline.find((t) => t.id === id);
+                if (!item) return;
+                titleEl.textContent = "타임라인 수정";
+                document.getElementById("tlMonthInput").value = item.month;
+                document.getElementById("tlDayInput").value = item.day ? Number(item.day) : "";
+                document.getElementById("tlTierInput").value = item.tier === "main" ? "main" : "normal";
+                document.getElementById("tlCategoryInput").value = item.category;
+                document.getElementById("tlTitleInput").value = item.title;
+                document.getElementById("tlSummaryInput").value = item.summary;
+                document.getElementById("tlUrlInput").value = item.url || "";
+                delBtn.classList.remove("hidden");
+            } else {
+                titleEl.textContent = "타임라인 추가";
+                document.getElementById("tlMonthInput").value = "01";
+                document.getElementById("tlDayInput").value = "";
+                document.getElementById("tlTierInput").value = "main";
+                document.getElementById("tlCategoryInput").value = "game";
+                document.getElementById("tlTitleInput").value = "";
+                document.getElementById("tlSummaryInput").value = "";
+                document.getElementById("tlUrlInput").value = "";
+                delBtn.classList.add("hidden");
+            }
+
+            const modal = document.getElementById("timelineModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeTimelineModal() {
+            const modal = document.getElementById("timelineModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            editingTimelineId = null;
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const timelinePage = document.querySelector('.slide-page[data-slide="5"]');
+            timelinePage?.addEventListener("scroll", () => requestAnimationFrame(updateTimelineScrollMotion), { passive: true });
+            window.addEventListener("resize", () => requestAnimationFrame(updateTimelineScrollMotion), { passive: true });
+
+            document.querySelectorAll("[data-go-slide]").forEach((el) => {
+                el.addEventListener("click", () => {
+                    const target = Number(el.dataset.goSlide);
+                    if (!Number.isNaN(target)) setSlideIndex(target);
+                });
+            });
+
+            document.querySelectorAll("[data-recap-edit]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    activeRecapIndex = Number(btn.dataset.recapEdit) || 0;
+                    openRecapModal();
+                });
+            });
+
+            document.getElementById("prevSlideBtn")?.addEventListener("click", () => setSlideIndex(activeSlideIndex - 1));
+            document.getElementById("nextSlideBtn")?.addEventListener("click", () => setSlideIndex(activeSlideIndex + 1));
+
+            // 좌우 스와이프 제스처
+            const stageEl = document.querySelector(".slide-stage");
+            let touchStartX = 0;
+            let touchStartY = 0;
+            stageEl?.addEventListener("touchstart", (e) => {
+                const t = e.touches?.[0];
+                if (!t) return;
+                touchStartX = t.clientX;
+                touchStartY = t.clientY;
+            }, { passive: true });
+            stageEl?.addEventListener("touchend", (e) => {
+                const t = e.changedTouches?.[0];
+                if (!t) return;
+                const dx = t.clientX - touchStartX;
+                const dy = t.clientY - touchStartY;
+                if (Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                    if (dx < 0) setSlideIndex(activeSlideIndex + 1);
+                    else setSlideIndex(activeSlideIndex - 1);
+                }
+            }, { passive: true });
+
+            // 키보드 좌우 이동 (모달/입력 중 제외)
+            window.addEventListener("keydown", (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "e") {
+                    e.preventDefault();
+                    editMode = !editMode;
+                    updateEditVisibility();
+                    renderTimeline();
+                    return;
+                }
+                const tag = document.activeElement?.tagName || "";
+                if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+                if (!document.getElementById("recapModal")?.classList.contains("hidden")) return;
+                if (!document.getElementById("timelineModal")?.classList.contains("hidden")) return;
+                if (e.key === "ArrowRight") setSlideIndex(activeSlideIndex + 1);
+                if (e.key === "ArrowLeft") setSlideIndex(activeSlideIndex - 1);
+            });
+
+            document.getElementById("editToggleBtn")?.addEventListener("click", () => {
+                editMode = !editMode;
+                updateEditVisibility();
+                renderTimeline();
+            });
+
+            window.addEventListener("hashchange", () => {
+                if (window.location.hash === "#edit") {
+                    editMode = true;
+                    updateEditVisibility();
+                    renderTimeline();
+                }
+            });
+            document.getElementById("nextRecapBtn")?.addEventListener("click", () => {
+                activeRecapIndex = (activeRecapIndex + 1) % stateData.recap.length;
+                renderRecap();
+            });
+
+            document.querySelectorAll(".tl-filter").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    activeFilter = btn.dataset.filter;
+                    renderTimeline();
+                });
+            });
+
+            document.getElementById("recapEditBtn")?.addEventListener("click", openRecapModal);
+            document.getElementById("closeRecapModal")?.addEventListener("click", closeRecapModal);
+            document.getElementById("cancelRecapModal")?.addEventListener("click", closeRecapModal);
+            document.getElementById("saveRecapModal")?.addEventListener("click", () => {
+                const ch = stateData.recap[activeRecapIndex];
+                ch.title = document.getElementById("recapTitleInput").value.trim() || ch.title;
+                ch.desc = document.getElementById("recapDescInput").value.trim();
+                if (ch.type === "compare") {
+                    ch.count2026 = Number(document.getElementById("recap2026Input").value || 0);
+                    ch.count2025 = Number(document.getElementById("recap2025Input").value || 0);
+                } else {
+                    ch.subtitle = document.getElementById("recapSubtitleInput")?.value.trim() || "";
+                    ch.top1Url = document.getElementById("recapTop1UrlInput")?.value.trim() || "";
+                    ch.items = Array.from(document.querySelectorAll("[data-rank-idx]")).map((el) => el.value.trim());
+                    ch.rankRecords = Array.from(document.querySelectorAll("[data-record-idx]")).map((el) => el.value.trim());
+                }
+                saveData();
+                renderRecap();
+                closeRecapModal();
+            });
+
+            document.getElementById("addTimelineBtn")?.addEventListener("click", () => openTimelineModal(null));
+            document.getElementById("closeTimelineModal")?.addEventListener("click", closeTimelineModal);
+            document.getElementById("cancelTimelineModal")?.addEventListener("click", closeTimelineModal);
+            document.getElementById("saveTimelineModal")?.addEventListener("click", () => {
+                const payload = {
+                    id: editingTimelineId || `t-${Date.now()}`,
+                    month: document.getElementById("tlMonthInput").value,
+                    day: normalizeDay(document.getElementById("tlDayInput").value),
+                    tier: document.getElementById("tlTierInput").value,
+                    category: document.getElementById("tlCategoryInput").value,
+                    title: document.getElementById("tlTitleInput").value.trim() || "제목 없음",
+                    summary: document.getElementById("tlSummaryInput").value.trim(),
+                    url: document.getElementById("tlUrlInput").value.trim(),
+                };
+                if (editingTimelineId) {
+                    stateData.timeline = stateData.timeline.map((t) => (t.id === editingTimelineId ? payload : t));
+                } else {
+                    stateData.timeline.push(payload);
+                }
+                saveData();
+                renderTimeline();
+                closeTimelineModal();
+            });
+
+            document.getElementById("deleteTimelineBtn")?.addEventListener("click", () => {
+                if (!editingTimelineId) return;
+                stateData.timeline = stateData.timeline.filter((t) => t.id !== editingTimelineId);
+                saveData();
+                renderTimeline();
+                closeTimelineModal();
+            });
+
+            updateEditVisibility();
+            renderRecap();
+            renderTimeline();
+            setSlideIndex(0);
+        });
+    </script>
+</body>
+</html>
